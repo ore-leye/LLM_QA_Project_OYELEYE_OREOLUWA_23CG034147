@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oyeleye_23CG034147 AI Query App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Ask Cohere AI Anything</h1>
+        <p class="matno">OYELEYE | 23CG034147</p>
+        <textarea id="userQuestionBox" placeholder="Type your question here..." rows="5"></textarea>
+        <button onclick="sendQuestionToBackend()">Ask AI</button>
+        <div id="loadingText" style="display:none;">Thinking...</div>
+        <div id="aiResponseArea"></div>
+    </div>
+
+    <script>
+        async function sendQuestionToBackend() {
+            const question = document.getElementById('userQuestionBox').value.trim();
+            if (!question) {
+                alert("Please enter a question!");
+                return;
+            }
+
+            document.getElementById('loadingText').style.display = 'block';
+            document.getElementById('aiResponseArea').innerHTML = '';
+
+            try {
+                const response = await fetch('/ask_ai', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+                document.getElementById('loadingText').style.display = 'none';
+
+                if (data.answer) {
+                    document.getElementById('aiResponseArea').innerHTML = 
+                        `<div class="response-box"><strong>Answer:</strong><br>${data.answer.replace(/\n/g, '<br>')}</div>`;
+                } else {
+                    document.getElementById('aiResponseArea').innerHTML = 
+                        `<div class="error">${data.error || 'Unknown error occurred'}</div>`;
+                }
+            } catch (err) {
+                document.getElementById('loadingText').style.display = 'none';
+                document.getElementById('aiResponseArea').innerHTML = 
+                    `<div class="error">Network error. Is the server running?</div>`;
+            }
+        }
+
+        // Press Enter to send (Shift+Enter for new line)
+        document.getElementById('userQuestionBox').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendQuestionToBackend();
+            }
+        });
+    </script>
+</body>
+</html>
